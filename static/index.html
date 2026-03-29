@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Markdown Reader</title>
+    <link rel="stylesheet" href="/app.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+          <p class="eyebrow">Markdown Reader</p>
+          <h1>Document</h1>
+          <p id="current-file-label" class="workspace-label"></p>
+          <div class="workspace-form">
+            <button id="open-file" class="primary-button compact-button" type="button">Open Markdown File</button>
+          </div>
+          <p class="workspace-label">The last opened document loads automatically when the app starts.</p>
+        </div>
+        <section class="recent-documents-shell" aria-labelledby="recent-documents-heading">
+          <div class="panel-heading">
+            <p id="recent-documents-heading" class="eyebrow">Recent Documents</p>
+          </div>
+          <div id="recent-documents-list" class="recent-documents-list"></div>
+        </section>
+      </aside>
+
+      <main class="reader-shell">
+        <header class="topbar">
+          <button id="sidebar-toggle" class="icon-button" type="button" aria-expanded="true" aria-controls="sidebar" aria-label="Toggle document list">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <button id="notes-toggle" class="icon-button notes-toggle" type="button" aria-expanded="false" aria-controls="notes-panel" aria-label="Toggle saved notes">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 4h10a2 2 0 0 1 2 2v9l-4 5-4-5H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
+            </svg>
+            <span id="annotation-count" class="notes-count">0</span>
+          </button>
+        </header>
+
+        <section class="reader-frame">
+          <article id="reader" class="reader prose" aria-live="polite"></article>
+        </section>
+      </main>
+
+      <aside id="notes-panel" class="notes-panel" aria-hidden="true">
+        <div class="notes-panel-inner">
+          <section class="export-panel">
+            <p class="eyebrow">Export</p>
+            <div class="export-actions">
+              <button class="text-button export-button" type="button" data-format="json">File JSON</button>
+              <button class="text-button export-button" type="button" data-format="markdown">File Markdown</button>
+              <button class="text-button export-button" type="button" data-format="prompt">Copy Agent Prompt</button>
+            </div>
+            <p id="storage-path" class="storage-path"></p>
+          </section>
+
+          <section id="composer" class="composer" hidden>
+            <div class="panel-heading">
+              <p class="eyebrow">New Highlight</p>
+              <button id="clear-selection" class="text-button" type="button">Clear</button>
+            </div>
+            <blockquote id="selection-preview" class="selection-preview"></blockquote>
+            <textarea id="comment-input" rows="5" placeholder="Optional comment on this passage"></textarea>
+            <button id="save-comment" class="primary-button" type="button">Save highlight</button>
+          </section>
+
+          <section class="annotation-list-shell">
+            <div class="annotation-header">
+              <p class="eyebrow">Saved Notes</p>
+              <span id="notes-total" class="annotation-count">0</span>
+            </div>
+            <div id="annotation-list" class="annotation-list"></div>
+          </section>
+        </div>
+      </aside>
+    </div>
+
+    <script src="/vendor/marked.umd.js"></script>
+    <script src="/vendor/purify.min.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
