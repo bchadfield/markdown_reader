@@ -5,8 +5,10 @@ import hashlib
 import json
 import mimetypes
 import os
+import platform
 import posixpath
 import re
+import subprocess
 import threading
 import urllib.parse
 from dataclasses import dataclass
@@ -15,9 +17,6 @@ from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-
-import tkinter as tk
-from tkinter import filedialog
 
 
 APP_DIR = Path(__file__).resolve().parent
@@ -253,7 +252,35 @@ def load_recent_documents() -> list[Path]:
     return normalize_recent_documents([str(item) for item in raw_items if isinstance(item, str)], current_file=last_document)
 
 
-def open_file_dialog(initial_dir: Path | None) -> str:
+def open_file_dialog_macos(initial_dir: Path | None) -> str:
+    start_dir = initial_dir if initial_dir and initial_dir.exists() else Path.home()
+    script = """
+on run argv
+  set initialPath to item 1 of argv
+  try
+    set initialFolder to POSIX file initialPath as alias
+    set pickedFile to choose file with prompt "Open markdown file" default location initialFolder
+  on error number -128
+    return ""
+  end try
+  return POSIX path of pickedFile
+end run
+"""
+    result = subprocess.run(
+        ["osascript", "-e", script, str(start_dir)],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(result.stderr.strip() or "Could not open file picker")
+    return result.stdout.strip()
+
+
+def open_file_dialog_tk(initial_dir: Path | None) -> str:
+    import tkinter as tk
+    from tkinter import filedialog
+
     selection: dict[str, str] = {"path": ""}
 
     def pick() -> None:
@@ -294,6 +321,12 @@ def open_file_dialog(initial_dir: Path | None) -> str:
             raise error[0]
 
     return selection["path"]
+
+
+def open_file_dialog(initial_dir: Path | None) -> str:
+    if platform.system() == "Darwin":
+        return open_file_dialog_macos(initial_dir)
+    return open_file_dialog_tk(initial_dir)
 
 
 def build_server_state(file_path: str | None) -> AppState:
